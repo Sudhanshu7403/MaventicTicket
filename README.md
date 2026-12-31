@@ -97,7 +97,7 @@ available at `/api` on the same address. `npm run dev` and `start.cmd` always us
 
 ## Railway
 
-Without a `DATABASE_URL` variable, Railway serves the demo and needs no settings. To run the real app
+Railway serves the demo and needs no settings. To run the real app
 instead, with the website and API in one service:
 
 1. Add a PostgreSQL database.
@@ -105,6 +105,7 @@ instead, with the website and API in one service:
 
    | Variable | Value |
    | --- | --- |
+   | `RUN_REAL_APP` | `true` |
    | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (use your database service's name) |
    | `SECRET_KEY` | A long random text of at least 32 characters |
    | `ANTHROPIC_API_KEY` | Your Claude API key |

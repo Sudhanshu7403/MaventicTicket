@@ -12,8 +12,8 @@ ENV PYTHONUNBUFFERED=1 APP_ENV=production
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app ./app
+COPY start.sh ./
 COPY --from=frontend /out/ ./
 RUN useradd --no-create-home app
 USER app
-# Without a database, serve the demo website. With one, run the real app.
-CMD ["sh", "-c", "if [ -n \"$DATABASE_URL\" ]; then app=main; else app=demo; fi; exec uvicorn app.$app:app --host 0.0.0.0 --port ${PORT:-8080}"]
+CMD ["sh", "start.sh"]
