@@ -78,7 +78,8 @@ $env:TEST_DATABASE_URL = "postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:
 - **Email:** password reset links are printed in the API console, or `logs/backend.log` with `start.cmd`. Connect an email service in
   `backend/app/routers/auth.py`.
 - **Work account login:** the button explains that it isn't connected. It needs your identity provider.
-- **Login attempts** aren't rate-limited.
+- **Login attempts** are limited to 10 wrong passwords per email in 15 minutes, counted in memory. Use a
+  shared store if you run more than one server process.
 - **Database changes:** tables are created on first start, but later model changes need a migration tool
   such as Alembic.
 - **Claude:** chat text, screenshots and, for suggested replies, ticket contents (including internal
@@ -93,3 +94,19 @@ browser, and chat answers are scripted. All of it is public, so never add real d
 
 To build the real app, set `VITE_DEMO=false` in `frontend/.env.production` and make the backend
 available at `/api` on the same address. `npm run dev` and `start.cmd` always use the real backend.
+
+## Railway (the real app online)
+
+The `Dockerfile` puts the website and API in one service. In the Railway project:
+
+1. Add a PostgreSQL database.
+2. In the app service, open **Variables** and add:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (use your database service's name) |
+   | `SECRET_KEY` | A long random text of at least 32 characters |
+   | `ANTHROPIC_API_KEY` | Your Claude API key |
+   | `DEMO_PASSWORD` | Optional: adds the sample accounts to an empty database, with this password (12 characters or more) |
+
+3. In **Settings > Networking**, generate a domain, then set `FRONTEND_URL` to that address.

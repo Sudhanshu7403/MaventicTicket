@@ -12,15 +12,13 @@ from .security import hash_password
 PASSWORD = "Demo-1234"
 
 
-def seed() -> None:
-    if settings.app_env != "development":
-        raise SystemExit("Demo accounts share a known password, so they are for development only.")
+def seed(password: str) -> None:
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
         if db.scalar(select(User).limit(1)):
             print("The database already has users. Nothing was changed.")
             return
-        hashed = hash_password(PASSWORD)
+        hashed = hash_password(password)
 
         def person(name: str, role: str, department: str) -> User:
             user = User(name=name, email=f"{name.lower().replace(' ', '.')}@company.com",
@@ -78,10 +76,13 @@ def seed() -> None:
                hours(1), "Finance is reviewing the request to reopen the month.",
                requester=priya, followers=(jonas, elena), error="The accounting period is closed")
         db.commit()
-    print(f"Demo data added. Password for every account: {PASSWORD}")
+    print("Demo data added.")
     print("  End user:   shoumik.chatterjee@company.com")
     print("  Consultant: ravi.menon@company.com")
 
 
 if __name__ == "__main__":
-    seed()
+    if settings.app_env != "development":
+        raise SystemExit("This password is public, so it is for development only. Set DEMO_PASSWORD instead.")
+    seed(PASSWORD)
+    print(f"Password for every account: {PASSWORD}")

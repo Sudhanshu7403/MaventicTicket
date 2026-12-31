@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import ai
+from app.config import Settings
 from app.db import SessionLocal
 from app.main import app
 from app.models import User
@@ -37,6 +38,22 @@ def test_login_and_sessions(ann):
     assert ann.get("/api/auth/me").json()["name"] == "Ann"
     ann.post("/api/auth/logout")
     assert ann.get("/api/auth/me").status_code == 401
+
+
+def test_repeated_wrong_passwords_are_blocked():
+    client = TestClient(app)
+    wrong = {"email": "ann@x.com", "password": "nope"}
+    assert [client.post("/api/auth/login", json=wrong).status_code for _ in range(11)] == [401] * 10 + [429]
+    assert client.post("/api/auth/login", json=wrong | {"email": "ANN@x.com", "password": "password1"}).status_code == 429
+    assert client.post("/api/auth/login", json={"email": "bob@x.com", "password": "password1"}).status_code == 200
+
+
+def test_hosting_settings():
+    make = lambda **extra: Settings(database_url="postgresql://u:p@h/d", secret_key="s" * 40, **extra)
+    assert make().database_url == "postgresql+psycopg://u:p@h/d"
+    with pytest.raises(ValueError) as error:
+        make(demo_password="Demo-1234", anthropic_api_key="private-key")
+    assert "private-key" not in str(error.value)
 
 
 def test_password_reset_works_once_and_ends_sessions(ann):

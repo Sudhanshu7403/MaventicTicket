@@ -1,4 +1,5 @@
 import logging
+import time
 from datetime import timedelta
 
 from fastapi import APIRouter, HTTPException, Response
@@ -20,15 +21,34 @@ def user_out(user: User) -> dict:
             "department": user.department}
 
 
+# Failed logins per email, kept in memory. Enough for one server process.
+MAX_FAILURES, WINDOW = 10, 15 * 60
+failures: dict[str, list[float]] = {}
+
+
+def recent_failures(email: str) -> list[float]:
+    cutoff = time.monotonic() - WINDOW
+    if len(failures) > 10_000:  # made-up emails shouldn't fill the memory
+        for key in [k for k, times in failures.items() if times[-1] < cutoff]:
+            del failures[key]
+    return [t for t in failures.get(email, []) if t > cutoff]
+
+
 def find_user(db: DB, email: str) -> User | None:
     return db.scalar(select(User).where(User.email == email.lower()))
 
 
 @router.post("/login")
 def login(body: LoginIn, response: Response, db: DB):
-    user = find_user(db, body.email)
+    email = body.email.lower()
+    failed = recent_failures(email)
+    if len(failed) >= MAX_FAILURES:
+        raise HTTPException(429, "Too many attempts. Wait 15 minutes, then try again.")
+    user = find_user(db, email)
     if not verify_password(body.password, user):
+        failures[email] = [*failed, time.monotonic()]
         raise HTTPException(401, "That email and password don’t match. Try again or reset your password.")
+    failures.pop(email, None)
     lifetime = timedelta(hours=settings.session_hours)
     response.set_cookie(
         COOKIE, make_token(user, "session", lifetime), max_age=int(lifetime.total_seconds()),

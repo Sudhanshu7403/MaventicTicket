@@ -7,13 +7,17 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
 from .ai import AssistantUnavailable
+from .config import settings
 from .db import Base, engine
 from .routers import auth, chats, files, overview, tickets
+from .seed import seed
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(engine)
+    if settings.demo_password:
+        seed(settings.demo_password)
     yield
 
 
@@ -22,6 +26,13 @@ app = FastAPI(title="Support Team API", lifespan=lifespan)
 api = APIRouter(prefix="/api")
 for module in (auth, tickets, chats, files, overview):
     api.include_router(module.router)
+
+
+@api.get("/health")
+def health():
+    return {"status": "ok"}
+
+
 app.include_router(api)
 
 
