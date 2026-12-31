@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { api } from '../api.js'
+import { DEMO, api } from '../api.js'
 import AuthLayout from '../components/AuthLayout.jsx'
 import { Alert, Field } from '../components/ui.jsx'
 
@@ -43,6 +43,16 @@ export default function Login({ onLogin }) {
         <Link className="forgot" to="/forgot-password">Forgot password?</Link>
         <button className="btn wide" disabled={busy}>Log in</button>
       </form>
+      {DEMO && (
+        <div className="demo-logins">
+          <p>This is a demo with sample data. Fill in a login:</p>
+          <div className="actions">
+            {[['End user', 'shoumik.chatterjee'], ['Consultant', 'ravi.menon']].map(([role, name]) => (
+              <button key={role} className="btn small" onClick={() => { setEmail(`${name}@company.com`); setPassword('Demo-1234') }}>{role}</button>
+            ))}
+          </div>
+        </div>
+      )}
     </AuthLayout>
   )
 }

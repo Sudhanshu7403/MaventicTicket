@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Activity, ChevronUp, Inbox, ListChecks, LogOut, Menu, PencilLine, Search, TicketPlus } from 'lucide-react'
-import { api } from '../api.js'
+import { DEMO, api } from '../api.js'
 import { useApp } from '../context.js'
 import { initials } from '../format.js'
 import logo from '../assets/maventic-logo.png'
@@ -65,6 +65,7 @@ export default function Layout() {
             )
           })}
         </nav>
+        {DEMO && <p className="demo-note">Demo: sample data, saved only in this browser. Chat answers are scripted.</p>}
         <div className="account">
           {account && <div className="account-details"><small>Logged in as</small>{user.email}</div>}
           <span className="avatar purple">{initials(user.name)}</span>

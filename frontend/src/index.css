@@ -100,6 +100,10 @@ input { text-overflow: ellipsis; }
 .account-details { position: absolute; bottom: 100%; left: 0; right: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: 14px; overflow-wrap: anywhere; }
 .menu-button { display: none; }
 
+.demo-note { margin: auto 6px 0; padding-top: 16px; font-size: 12px; color: var(--muted); }
+.demo-note + .account { margin-top: 0; }
+.demo-logins { display: grid; gap: 10px; padding: 14px 16px; border-radius: 12px; background: var(--side); font-size: 14px; }
+
 /* Pages */
 .page { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .page-title { flex: none; padding: 18px 24px; }

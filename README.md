@@ -84,3 +84,12 @@ $env:TEST_DATABASE_URL = "postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:
 - **Claude:** chat text, screenshots and, for suggested replies, ticket contents (including internal
   notes) are sent to the Claude API.
 - **Hosting:** set `APP_ENV=production` and serve the frontend and `/api` from one HTTPS address.
+
+## Demo mode (website without a backend)
+
+`npm run build` creates a demo by default: the logins and sample tickets are built into the page
+(`frontend/src/demo.js`), so any static host can serve it. Each visitor's changes stay in their own
+browser, and chat answers are scripted. All of it is public, so never add real data, passwords or keys.
+
+To build the real app, set `VITE_DEMO=false` in `frontend/.env.production` and make the backend
+available at `/api` on the same address. `npm run dev` and `start.cmd` always use the real backend.

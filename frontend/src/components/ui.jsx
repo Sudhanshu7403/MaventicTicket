@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { ChevronDown, Paperclip, X } from 'lucide-react'
-import { uploadScreenshot } from '../api.js'
+import { fileUrl, uploadScreenshot } from '../api.js'
 import { statusOf } from '../format.js'
 import { useApp } from '../context.js'
 
@@ -73,7 +73,7 @@ export function ScreenshotPicker({ value, onChange, className, icon: Icon = Pape
       <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={pick} />
       {value ? (
         <span className="picked">
-          <img src={`/api/files/${value}`} alt="Your screenshot" />
+          <img src={fileUrl(value)} alt="Your screenshot" />
           <button type="button" className="icon-btn" aria-label="Remove screenshot" onClick={() => onChange(null)}>
             <X size={16} />
           </button>
@@ -91,8 +91,8 @@ export function ScreenshotPicker({ value, onChange, className, icon: Icon = Pape
 export function Screenshot({ id }) {
   if (!id) return null
   return (
-    <a className="screenshot" href={`/api/files/${id}`} target="_blank" rel="noreferrer">
-      <img src={`/api/files/${id}`} alt="Screenshot, opens full size" />
+    <a className="screenshot" href={fileUrl(id)} target="_blank" rel="noreferrer">
+      <img src={fileUrl(id)} alt="Screenshot, opens full size" />
     </a>
   )
 }
