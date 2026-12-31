@@ -3,14 +3,13 @@ from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
-from starlette.exceptions import HTTPException
 
 from .ai import AssistantUnavailable
 from .config import settings
 from .db import Base, engine
 from .routers import auth, chats, files, overview, tickets
 from .seed import seed
+from .website import Frontend
 
 
 @asynccontextmanager
@@ -34,18 +33,6 @@ def health():
 
 
 app.include_router(api)
-
-
-class Frontend(StaticFiles):
-    """The built React app; unknown page paths get index.html so reloads work."""
-
-    async def get_response(self, path, scope):
-        try:
-            return await super().get_response(path, scope)
-        except HTTPException as error:
-            if error.status_code != 404 or path.split("/")[0] in ("api", "assets"):
-                raise
-            return await super().get_response("index.html", scope)
 
 
 @app.exception_handler(AssistantUnavailable)

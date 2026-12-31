@@ -95,9 +95,10 @@ browser, and chat answers are scripted. All of it is public, so never add real d
 To build the real app, set `VITE_DEMO=false` in `frontend/.env.production` and make the backend
 available at `/api` on the same address. `npm run dev` and `start.cmd` always use the real backend.
 
-## Railway (the real app online)
+## Railway
 
-The `Dockerfile` puts the website and API in one service. In the Railway project:
+Without a `DATABASE_URL` variable, Railway serves the demo and needs no settings. To run the real app
+instead, with the website and API in one service:
 
 1. Add a PostgreSQL database.
 2. In the app service, open **Variables** and add:
